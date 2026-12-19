@@ -37,4 +37,4 @@ Adds one new remote-source plugin, **three-ws-3d-toolkit** (three.ws 3D Toolkit)
 - Source is a personal account: `nirholas` is the owner and maintainer of three.ws (https://three.ws, https://github.com/nirholas/three.ws, which publishes the `@three-ws/*` npm packages). The plugin carries the three.ws name as its maintainer. Happy to move the repo to a `three-ws` org if you prefer.
 - Keywords and domains are brand/product-scoped (`three.ws`, `three.ws 3d toolkit`, `glb optimizer`, `gltf validator`, `three.js blank canvas`, `render glb`; domains `three.ws`, `3d-toolkit.three.ws`).
 - Checks run on the plugin repo: `grok plugin validate .` (Grok 1.0.116) passes; `grok plugin install` + `grok inspect` list the 4 skills, 5 commands and the MCP server; `grok mcp list-tools` lists 10 tools; `grok mcp doctor` handshake OK in 0.2 s. Also valid for Claude Code (`claude plugin validate . --strict`) and Cursor (`cursor/plugins` validator).
-- Security review with tests: `SECURITY-REVIEW.md` in the repo.
+- Security summary: the README's Security section and `SECURITY.md` in the repo; the tests are in `test/unit/` (`ssrf`, `paths`, `bombs`, `hardening` and `http`).

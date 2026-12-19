@@ -77,7 +77,7 @@ The renderer is CPU-only (SwiftShader). A warm render of a typical model at 320â
 
 ## Security notes
 
-See `SECURITY-REVIEW.md`. In short: every outbound request (the model, its `.bin` and textures, and in screenshot mode every page subresource) goes through the SSRF guard, which resolves DNS once, refuses non-public addresses, and connects to the address it checked. The browser never touches the network directly. The container runs as a non-root user with a read-only root filesystem and no Linux capabilities; Chromium's own sandbox is off inside Docker (it needs user namespaces), so the container is the boundary.
+Every outbound request (the model, its `.bin` and textures, and in screenshot mode every page subresource) goes through the SSRF guard, which resolves DNS once, refuses non-public addresses, and connects to the address it checked. The browser never touches the network directly. The container runs as a non-root user with a read-only root filesystem and no Linux capabilities; Chromium's own sandbox is off inside Docker (it needs user namespaces), so the container is the boundary. The full summary is in the README's [Security](../README.md#security) section; to report a problem, see [SECURITY.md](../SECURITY.md).
 
 ## Before submitting to grok-bot.directory
 
