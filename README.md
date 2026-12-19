@@ -75,7 +75,7 @@ This also installs the package into npx's cache, so the plugin's first start is 
 | **Grok Build** | `grok plugin marketplace add nirholas/three-ws-3d-toolkit` then `grok plugin install three-ws-3d-toolkit --trust` and `grok plugin enable three-ws-3d-toolkit` |
 | **Cursor** | Cursor Marketplace (once listed), or add the MCP server below to `.cursor/mcp.json` and copy `skills/` |
 | **Any MCP client (stdio)** | `{"mcpServers": {"threews": {"command": "npx", "args": ["-y", "@three-ws/3d-toolkit@0.1.0"]}}}` |
-| **Remote (Grok Bot, web clients)** | Streamable HTTP at `https://3d-toolkit.three.ws/mcp` (once deployed), e.g. `claude mcp add --transport http threews https://3d-toolkit.three.ws/mcp` |
+| **Remote (Grok Bot, web clients)** | Streamable HTTP at `https://3d-toolkit.three.ws/mcp`, e.g. `claude mcp add --transport http threews https://3d-toolkit.three.ws/mcp` |
 
 The server works on one folder, the workspace root: `--root <dir>` if given, otherwise the workspace the client reports through MCP roots, otherwise the folder it was started in (refused if that is your home directory or `/`). Paths outside the root, and symlinks leading out of it, are refused.
 
