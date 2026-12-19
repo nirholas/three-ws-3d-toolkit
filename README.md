@@ -272,7 +272,7 @@ docs/                build notes, licence audit, plugin-format research
 Run `/3d-why-blank http://localhost:5173/` (or call `screenshot_scene` with `probe: true`). It captures the canvas and runs the [probe checks](#the-blank-canvas-probes): a frequent cause is lit materials with no lights and no `scene.environment`, which render black. Others include a zero-size or default-size canvas, a camera inside the model or past the far plane, the dev server answering a missing `.glb` with `index.html`, wrong texture color space, and a wasm decoder served with the wrong MIME type. Each finding comes with a fix.
 
 **How do I reduce the size of a GLB file without breaking it?**
-Use `optimize_model` (or `/3d-optimize`). The `web` preset uses meshopt compression and WebP textures; on five Khronos samples it cut 68–93% of the file size with every view at SSIM 0.98 or higher ([Measured](#measured)). It renders the model before and after and refuses to write the result if a view changed visibly.
+Use `optimize_model` (or `/3d-optimize`). The `web` preset uses meshopt compression and WebP textures; on five Khronos samples it cut 68-93% of the file size with every view at SSIM 0.98 or higher ([Measured](#measured)). It renders the model before and after and refuses to write the result if a view changed visibly.
 
 **Can my AI coding agent see a 3D model?**
 Yes. `render_model` returns a six-view contact sheet as MCP image content, and clients that pass images to the model (Grok Build does, per the [live run](#live-agent-run)) let the agent look at it.

@@ -24,8 +24,8 @@ const maxTurns = arg('--max-turns', '30');
 const grokHome = process.env.GROK_HOME || path.join(os.homedir(), '.grok');
 
 const PROMPTS = [
-  '/3d-why-blank http://localhost:5173/ — my product page shows the antique camera as a black silhouette. Find out why and fix index.html.',
-  "/3d-optimize public/models/camera.glb — it's 17 MB, too heavy for a product page. Optimize it for the web, check nothing visible changed, and point index.html at the optimized file.",
+  '/3d-why-blank http://localhost:5173/ (my product page shows the antique camera as a black silhouette). Find out why and fix index.html.',
+  "/3d-optimize public/models/camera.glb (17 MB, too heavy for a product page). Optimize it for the web, check nothing visible changed, and point index.html at the optimized file.",
   '/3d-see public/models/camera.web.glb',
 ];
 
