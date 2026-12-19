@@ -70,6 +70,16 @@ describe('deploy/oracle/3d-toolkit.sh checkout', () => {
     expect(mode(path.join(root, '3d-toolkit', 'src', 'package.json')) & 0o044).toBe(0o044);
   });
 
+  it('repairs files left unreadable by an older version of the script', () => {
+    // git only tracks the executable bit, so re-checking out the same commit keeps a 0600 file.
+    const root = path.join(tmp, 'repair');
+    checkout(root, 'main');
+    const file = path.join(root, '3d-toolkit', 'src', 'package.json');
+    fs.chmodSync(file, 0o600);
+    checkout(root, 'main');
+    expect(mode(file) & 0o044).toBe(0o044);
+  });
+
   it('refuses a ref that does not exist', () => {
     expect(() => checkout(path.join(tmp, 'missing'), 'f'.repeat(40))).toThrow();
   });

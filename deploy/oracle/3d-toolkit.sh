@@ -51,6 +51,9 @@ checkout_source() {
       || git -C "${SRC}" rev-parse --verify --quiet "${ref}^{commit}")" \
       || die "${ref} is neither a branch nor a commit in ${REPO}"
     git -C "${SRC}" checkout --quiet --force --detach "${sha}"
+    # git only tracks the executable bit, so files written 0600 by an older version of this
+    # script stay 0600 across a checkout: make them readable too.
+    chmod -R go+rX,go-w "${SRC}"
   )
 }
 
