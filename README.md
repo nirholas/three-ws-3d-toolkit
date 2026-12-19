@@ -169,7 +169,7 @@ Five Khronos sample models, 2026-12-19, on a 4-core VM with no GPU ([`bench/RESU
 
 ## Live agent run
 
-Grok Build 1.0.116 (model `grok-4.20-0309-non-reasoning`, headless `grok -p`), 2026-12-19. The plugin was installed from GitHub with `grok plugin marketplace add nirholas/three-ws-3d-toolkit` and `grok plugin install`; Grok started the MCP server from the plugin's own `.mcp.json` (`npx -y @three-ws/3d-toolkit@0.1.0`, served from a local registry with the packed tarball, since the package is not on npm yet). The project: a three.js page with no lights and a 16.7 MB GLB (`demo/agent-project.mjs`). Recorder: `demo/record-agent.mjs`.
+Grok Build 1.0.116 (model `grok-4.20-0309-non-reasoning`, headless `grok -p`), 2026-12-19. The plugin was installed from GitHub with `grok plugin marketplace add nirholas/three-ws-3d-toolkit` and `grok plugin install`; Grok started the MCP server from the plugin's own `.mcp.json` (`npx -y @three-ws/3d-toolkit@0.1.0`, served from a local registry with the packed tarball, since the package was not on npm yet at the time). The project: a three.js page with no lights and a 16.7 MB GLB (`demo/agent-project.mjs`). Recorder: `demo/record-agent.mjs`.
 
 | Prompt | What the agent did | Wall time |
 |---|---|---|
