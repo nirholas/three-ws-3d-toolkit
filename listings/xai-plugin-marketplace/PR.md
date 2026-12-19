@@ -22,7 +22,7 @@ Adds one new remote-source plugin, **three-ws-3d-toolkit** (three.ws 3D Toolkit)
 - [x] `python3 scripts/validate-catalog.py` passes locally.
 - [x] `python3 scripts/generate-plugin-index.py --check` passes locally.
 - [x] `homepage` + clear `description` set; local plugins include `README.md` + `.grok-plugin/plugin.json`.
-- [x] License is stated. (MIT)
+- [x] License is stated. (Apache-2.0)
 
 ## Security
 

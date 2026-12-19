@@ -176,7 +176,7 @@ for (const [i, s] of steps.entries()) {
   }
 }
 await flush();
-await ev('titleCard', 'three.ws 3D Toolkit', `Render · inspect · validate · optimize · embed · debug blank canvases<br>Grok Build, Cursor, Claude Code and any MCP client · MIT<br><span style="font-size:16px">This session: ${steps.filter((s) => s.kind === 'call' && s.mcp).length} toolkit calls, ${T.usage.modelCalls} model calls, ${cost}</span>`);
+await ev('titleCard', 'three.ws 3D Toolkit', `Render · inspect · validate · optimize · embed · debug blank canvases<br>Grok Build, Cursor, Claude Code and any MCP client · Apache-2.0<br><span style="font-size:16px">This session: ${steps.filter((s) => s.kind === 'call' && s.mcp).length} toolkit calls, ${T.usage.modelCalls} model calls, ${cost}</span>`);
 await wait(2800);
 await context.close();
 await browser.close();

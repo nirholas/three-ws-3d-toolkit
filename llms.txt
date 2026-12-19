@@ -1,6 +1,6 @@
 # three.ws 3D Toolkit
 
-> MIT-licensed MCP server and plugin (Claude Code, Grok Build, Cursor, any MCP client) that gives AI coding agents eyes and hands for web 3D. It renders glTF/GLB/OBJ/STL/PLY models to images with three.js r187 in headless Chromium, inspects them, validates them with the Khronos glTF-Validator, optimizes them with glTF-Transform and refuses the result if an SSIM before/after proof shows a visible change, converts OBJ/STL/PLY to GLB, writes three.js, React Three Fiber and model-viewer embed code, and explains why a three.js canvas is blank or black on a running dev server. Works offline, with no account, API key or telemetry.
+> Apache-2.0-licensed MCP server and plugin (Claude Code, Grok Build, Cursor, any MCP client) that gives AI coding agents eyes and hands for web 3D. It renders glTF/GLB/OBJ/STL/PLY models to images with three.js r187 in headless Chromium, inspects them, validates them with the Khronos glTF-Validator, optimizes them with glTF-Transform and refuses the result if an SSIM before/after proof shows a visible change, converts OBJ/STL/PLY to GLB, writes three.js, React Three Fiber and model-viewer embed code, and explains why a three.js canvas is blank or black on a running dev server. Works offline, with no account, API key or telemetry.
 
 Key facts:
 - npm package: @three-ws/3d-toolkit 0.1.0 (CLI `three-ws-3d-toolkit`); TypeScript, Node.js 20.19+

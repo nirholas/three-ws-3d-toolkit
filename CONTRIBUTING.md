@@ -40,4 +40,4 @@ Open an issue with the tool you called, its arguments, the tool's output and, if
 model or a minimal page. Remove private paths and secrets first. For security problems, follow
 [SECURITY.md](SECURITY.md) instead.
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
