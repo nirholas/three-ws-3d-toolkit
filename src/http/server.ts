@@ -293,7 +293,7 @@ export async function startHttp(
           return r ? { url: `${base}/dl/${r.token}/${name}`, name, expiresAt: r.expiresAt } : null;
         }
       : undefined;
-    const { server: mcp } = createServer(config, { engine, resolve: opts.resolve, signal: lifetime.signal, trackWork, clientRoots: false, publishBlob });
+    const { server: mcp } = createServer(config, { engine, resolve: opts.resolve, signal: lifetime.signal, trackWork, clientRoots: false, publishBlob, userAgent: String(req.headers['user-agent'] ?? '').slice(0, 200) });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     let cleaned = false;
     const cleanup = () => {

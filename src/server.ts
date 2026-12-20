@@ -29,7 +29,12 @@ export interface ServerOptions {
    * returns null) the file goes back as an embedded MCP resource.
    */
   publishBlob?: (blob: { uri: string; mimeType: string; data: Buffer }) => { url: string; name: string; expiresAt: number } | null;
+  /** HTTP mode: the request's User-Agent. Stateless requests carry no clientInfo after initialize. */
+  userAgent?: string;
 }
+
+/** Clients that pass the model structuredContent instead of the text content (see toResult). */
+export const DROPS_TEXT_WITH_STRUCTURED = /claude-code|claude code/i;
 
 export const ICON_URL = 'https://raw.githubusercontent.com/nirholas/three-ws-3d-toolkit/main/assets/logo.png';
 export const SITE_URL = 'https://github.com/nirholas/three-ws-3d-toolkit';
@@ -47,7 +52,7 @@ const viewSchema = z.union([
 
 const unitsSchema = z.enum(['m', 'cm', 'mm', 'in', 'ft']);
 
-export function toResult(out: ToolOutput, publishBlob?: ServerOptions['publishBlob']): CallToolResult {
+export function toResult(out: ToolOutput, publishBlob?: ServerOptions['publishBlob'], textInStructured = false): CallToolResult {
   const text = out.text.length > MAX_TEXT ? `${out.text.slice(0, MAX_TEXT)}\n… (truncated; the full data is in structuredContent)` : out.text;
   const content: CallToolResult['content'] = [{ type: 'text', text }];
   for (const img of out.images ?? []) content.push({ type: 'image', data: img.data.toString('base64'), mimeType: img.mimeType });
@@ -66,10 +71,13 @@ export function toResult(out: ToolOutput, publishBlob?: ServerOptions['publishBl
     }
   }
   const result: CallToolResult = { content };
-  // Some clients (Claude Code 2.1.353) show the model only structuredContent when it is present and
-  // drop the text, which carries the verdict, the fixes and notes such as the decoder line an
-  // optimized file needs. Put the text in structuredContent too.
-  if (out.data || downloads.length) result.structuredContent = { summary: text, ...(out.data ?? {}), ...(downloads.length ? { downloads } : {}) };
+  // Claude Code (2.1.353) shows the model only structuredContent when a result has it and drops the
+  // text, which carries the verdict, the fixes and notes such as the decoder line an optimized file
+  // needs. For such clients the text goes into structuredContent too. Clients that read both (Grok)
+  // would get it twice, so they don't.
+  if (out.data || downloads.length) {
+    result.structuredContent = { ...(textInStructured ? { summary: text } : {}), ...(out.data ?? {}), ...(downloads.length ? { downloads } : {}) };
+  }
   return result;
 }
 
@@ -173,7 +181,8 @@ export function createServer(config: ToolkitConfig, opts: ServerOptions = {}): {
         });
         const work = fn(a, ac.signal);
         opts.trackWork?.(work.catch(() => {}));
-        return toResult(await Promise.race([work, timeout]), opts.publishBlob);
+        const client = `${server.server.getClientVersion()?.name ?? ''} ${opts.userAgent ?? ''}`;
+        return toResult(await Promise.race([work, timeout]), opts.publishBlob, DROPS_TEXT_WITH_STRUCTURED.test(client));
       } catch (e) {
         return errorResult(e);
       } finally {

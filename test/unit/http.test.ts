@@ -4,7 +4,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { makeConfig } from '../../src/config.js';
 import { DownloadStore } from '../../src/http/downloads.js';
 import { startHttp } from '../../src/http/server.js';
-import { toResult } from '../../src/server.js';
+import { DROPS_TEXT_WITH_STRUCTURED, toResult } from '../../src/server.js';
 import { FIXTURES } from '../helpers.js';
 
 type Started = Awaited<ReturnType<typeof startHttp>>;
@@ -146,7 +146,12 @@ describe('hosted results as download links', () => {
     const text = linked.content.map((c) => (c.type === 'text' ? c.text : '')).join('\n');
     expect(text).toMatch(/Download Fox\.web\.glb \(2\.0 KB \(2,048 bytes\)\): https:\/\/h\.example\/dl\/tok\/Fox\.web\.glb/);
     expect(text).toMatch(/works for 15 minutes/);
-    expect(linked.structuredContent).toMatchObject({ summary: 'Optimized.', preset: 'web', downloads: [{ name: 'Fox.web.glb', bytes: 2048 }] });
+    expect(linked.structuredContent).toMatchObject({ preset: 'web', downloads: [{ name: 'Fox.web.glb', bytes: 2048 }] });
+    // The text is repeated in structuredContent only for clients that drop it (Claude Code).
+    expect(linked.structuredContent).not.toHaveProperty('summary');
+    expect(toResult(out, undefined, true).structuredContent).toMatchObject({ summary: 'Optimized.', preset: 'web' });
+    expect(DROPS_TEXT_WITH_STRUCTURED.test('claude-code 2.1.353')).toBe(true);
+    expect(DROPS_TEXT_WITH_STRUCTURED.test('grok-build 1.0.116')).toBe(false);
     const embedded = toResult(out);
     expect(embedded.content.some((c) => c.type === 'resource')).toBe(true);
   });
