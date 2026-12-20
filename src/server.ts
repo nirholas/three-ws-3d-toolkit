@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import * as z from 'zod';
-import { isBroadRoot, rootProblem as findRootProblem, ToolError, type ToolkitConfig } from './config.js';
+import { fmtFileSize, isBroadRoot, rootProblem as findRootProblem, ToolError, type ToolkitConfig } from './config.js';
 import { BlockedWorkspace, Workspace } from './security/paths.js';
 import type { ResolveFn } from './security/ssrf.js';
 import type { RenderEngine } from './render/engine.js';
@@ -24,6 +24,11 @@ export interface ServerOptions {
   clientRoots?: boolean;
   /** Called with each tool call's work, which may outlive the response after a cancel (HTTP mode counts it). */
   trackWork?: (work: Promise<unknown>) => void;
+  /**
+   * Hosted mode: turn a produced file into a short-lived download URL. Without it (or when it
+   * returns null) the file goes back as an embedded MCP resource.
+   */
+  publishBlob?: (blob: { uri: string; mimeType: string; data: Buffer }) => { url: string; name: string; expiresAt: number } | null;
 }
 
 export const ICON_URL = 'https://raw.githubusercontent.com/nirholas/three-ws-3d-toolkit/main/assets/logo.png';
@@ -42,13 +47,26 @@ const viewSchema = z.union([
 
 const unitsSchema = z.enum(['m', 'cm', 'mm', 'in', 'ft']);
 
-function toResult(out: ToolOutput): CallToolResult {
+export function toResult(out: ToolOutput, publishBlob?: ServerOptions['publishBlob']): CallToolResult {
   const text = out.text.length > MAX_TEXT ? `${out.text.slice(0, MAX_TEXT)}\n… (truncated; the full data is in structuredContent)` : out.text;
   const content: CallToolResult['content'] = [{ type: 'text', text }];
   for (const img of out.images ?? []) content.push({ type: 'image', data: img.data.toString('base64'), mimeType: img.mimeType });
-  for (const b of out.blobs ?? []) content.push({ type: 'resource', resource: { uri: b.uri, mimeType: b.mimeType, blob: b.data.toString('base64') } });
+  const downloads: Array<{ name: string; url: string; bytes: number; expires: string }> = [];
+  for (const b of out.blobs ?? []) {
+    const d = publishBlob?.(b);
+    if (d) {
+      const minutes = Math.max(1, Math.round((d.expiresAt - Date.now()) / 60_000));
+      downloads.push({ name: d.name, url: d.url, bytes: b.data.length, expires: new Date(d.expiresAt).toISOString() });
+      content.push({
+        type: 'text',
+        text: `Download ${d.name} (${fmtFileSize(b.data.length)}): ${d.url}\nGive the user this link. It works for ${minutes} minutes; the server keeps no copy after that.`,
+      });
+    } else {
+      content.push({ type: 'resource', resource: { uri: b.uri, mimeType: b.mimeType, blob: b.data.toString('base64') } });
+    }
+  }
   const result: CallToolResult = { content };
-  if (out.data) result.structuredContent = out.data;
+  if (out.data || downloads.length) result.structuredContent = { ...(out.data ?? {}), ...(downloads.length ? { downloads } : {}) };
   return result;
 }
 
@@ -152,7 +170,7 @@ export function createServer(config: ToolkitConfig, opts: ServerOptions = {}): {
         });
         const work = fn(a, ac.signal);
         opts.trackWork?.(work.catch(() => {}));
-        return toResult(await Promise.race([work, timeout]));
+        return toResult(await Promise.race([work, timeout]), opts.publishBlob);
       } catch (e) {
         return errorResult(e);
       } finally {
