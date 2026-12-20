@@ -41,7 +41,8 @@ nothing more will happen here. Press Ctrl+C to quit, then add it to your agent i
 
   Claude Code   claude mcp add threews -- npx -y ${PKG}
   Cursor        .cursor/mcp.json: {"mcpServers":{"threews":{"command":"npx","args":["-y","${PKG}"]}}}
-  Grok Build    grok plugin install https://github.com/nirholas/three-ws-3d-toolkit
+  Grok Build    grok plugin marketplace add nirholas/three-ws-3d-toolkit
+                then grok plugin install three-ws-3d-toolkit --trust
 
 Run this once first to download the headless Chromium used for rendering:
 
@@ -106,7 +107,7 @@ async function main() {
     // Playwright prints a box telling npx users to "npm install @playwright/test" whenever its
     // script path contains "_npx", which is always true under `npx @three-ws/3d-toolkit`. That
     // advice is for Playwright test projects, not for us, so run its CLI under a neutral name.
-    process.stderr.write(`Downloading the headless Chromium that 3d-toolkit renders with (once per machine; about 290 MB on disk)...\n`);
+    process.stderr.write(`Installing the headless Chromium that 3d-toolkit renders with (once per machine, about 290 MB on disk; nothing is downloaded if it is already there)...\n`);
     const r = spawnSync(process.execPath, ['-e', 'process.argv.splice(1, 0, "three-ws-3d-toolkit"); require(process.env.TK_PLAYWRIGHT_CLI)', 'install', 'chromium-headless-shell'], {
       stdio: 'inherit',
       env: { ...process.env, TK_PLAYWRIGHT_CLI: cli },
