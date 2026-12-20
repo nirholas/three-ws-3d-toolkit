@@ -303,7 +303,7 @@ function landingHtml(mcpPath: string): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>three.ws 3D Toolkit — MCP server</title>
+<title>three.ws 3D Toolkit: MCP server</title>
 <meta name="description" content="${desc}">
 <meta property="og:site_name" content="three.ws 3D Toolkit">
 <meta property="og:title" content="three.ws 3D Toolkit">
