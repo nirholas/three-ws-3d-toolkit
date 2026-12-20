@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { Format } from '@gltf-transform/core';
 import { KHRDracoMeshCompression } from '@gltf-transform/extensions';
-import { ToolError, fmtBytes } from '../config.js';
+import { ToolError, fmtFileSize } from '../config.js';
 import type { Units } from '../io/convert.js';
 import { getIO } from '../io/gltf.js';
 import { loadModel } from '../io/model.js';
@@ -49,7 +49,7 @@ export async function convertModelTool(env: ToolEnv, args: ConvertArgs): Promise
 
   if (args.to === 'glb') {
     const bytes = await io.writeBinary(model.doc);
-    const summary = `${src.display} (${src.format.toUpperCase()}, ${fmtBytes(stats.bytes.total)}) → GLB, ${fmtBytes(bytes.byteLength)}. ${stats.counts.triangles.toLocaleString('en-US')} triangles, ${stats.counts.materials} materials, ${stats.counts.textures} textures.`;
+    const summary = `${src.display} (${src.format.toUpperCase()}, ${fmtFileSize(stats.bytes.total)}) → GLB, ${fmtFileSize(bytes.byteLength)}. ${stats.counts.triangles.toLocaleString('en-US')} triangles, ${stats.counts.materials} materials, ${stats.counts.textures} textures.`;
     if (!env.workspace) {
       return {
         text: `${summary}\nReturned inline as an embedded resource (remote mode has no workspace).${notes.length ? `\nNotes:\n- ${notes.join('\n- ')}` : ''}`,

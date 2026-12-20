@@ -1,5 +1,5 @@
 import type { Document, Node, Primitive, Scene, Texture } from '@gltf-transform/core';
-import { fmtBytes } from '../config.js';
+import { fmtBytes, fmtFileSize } from '../config.js';
 import { estimateGpuBytes, readImageHeader } from '../io/images.js';
 import type { LoadedModel } from '../io/model.js';
 
@@ -529,7 +529,7 @@ function upAxisGuess(bounds: Analysis['bounds'], roots: Node[]): Analysis['upAxi
 export function summarize(a: Analysis): string {
   const c = a.counts;
   const L: string[] = [];
-  L.push(`${a.file.name} (${a.file.format.toUpperCase()}, ${fmtBytes(a.bytes.total)})${a.asset.generator ? ` · generator: ${a.asset.generator}` : ''}`);
+  L.push(`${a.file.name} (${a.file.format.toUpperCase()}, ${fmtFileSize(a.bytes.total)})${a.asset.generator ? ` · generator: ${a.asset.generator}` : ''}`);
   L.push(`Geometry: ${c.triangles.toLocaleString('en-US')} triangles, ${c.vertices.toLocaleString('en-US')} vertices, ${c.meshes} meshes / ${c.primitives} primitives, ~${c.drawCalls} draw calls${c.renderedTriangles !== c.triangles ? `, ${c.renderedTriangles.toLocaleString('en-US')} triangles rendered with instances` : ''}`);
   L.push(`Materials: ${c.materials} · Textures: ${c.textures} (${fmtBytes(a.bytes.textures)} on disk, ~${fmtBytes(a.bytes.textureGpu)} GPU) · Geometry data: ${fmtBytes(a.bytes.geometry)}`);
   if (c.animations || c.skins || c.morphTargets) {
