@@ -1,6 +1,6 @@
-From e7c8b6af5d0c407cf403cf4323603f8e5f42f482 Mon Sep 17 00:00:00 2001
+From e9e43b02844aa3e409d4f08139c69b9d28c65f56 Mon Sep 17 00:00:00 2001
 From: nirholas <22895867+nirholas@users.noreply.github.com>
-Date: Sat, 19 Dec 2026 23:23:31 +0000
+Date: Sun, 20 Dec 2026 05:25:17 +0000
 Subject: [PATCH] Add three-ws-3d-toolkit (three.ws 3D Toolkit)
 
 ---
@@ -9,7 +9,7 @@ Subject: [PATCH] Add three-ws-3d-toolkit (three.ws 3D Toolkit)
  2 files changed, 65 insertions(+)
 
 diff --git a/.grok-plugin/marketplace.json b/.grok-plugin/marketplace.json
-index 9b2d5bf..8a6e6cc 100644
+index 9b2d5bf..e0984fe 100644
 --- a/.grok-plugin/marketplace.json
 +++ b/.grok-plugin/marketplace.json
 @@ -505,6 +505,19 @@
@@ -24,7 +24,7 @@ index 9b2d5bf..8a6e6cc 100644
 +      "source": {
 +        "source": "url",
 +        "url": "https://github.com/nirholas/three-ws-3d-toolkit.git",
-+        "sha": "b633d2d979697d8e3405294a484fbe00d3631f70"
++        "sha": "b354ca4dd428f649e9ebf7e8ff590845c995208d"
 +      },
 +      "homepage": "https://github.com/nirholas/three-ws-3d-toolkit",
 +      "keywords": ["three.ws", "three.ws 3d toolkit", "glb optimizer", "gltf validator", "three.js blank canvas", "render glb"],
@@ -33,7 +33,7 @@ index 9b2d5bf..8a6e6cc 100644
    ]
  }
 diff --git a/.grok-plugin/plugin-index.json b/.grok-plugin/plugin-index.json
-index d913277..ef08e82 100644
+index d913277..88f0b95 100644
 --- a/.grok-plugin/plugin-index.json
 +++ b/.grok-plugin/plugin-index.json
 @@ -1520,6 +1520,58 @@
@@ -41,7 +41,7 @@ index d913277..ef08e82 100644
        }
      },
 +    "three-ws-3d-toolkit": {
-+      "sha": "b633d2d979697d8e3405294a484fbe00d3631f70",
++      "sha": "b354ca4dd428f649e9ebf7e8ff590845c995208d",
 +      "version": "0.1.0",
 +      "components": {
 +        "commands": [
