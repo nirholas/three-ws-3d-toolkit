@@ -170,7 +170,9 @@ async function objMaterials(src: ModelSource, text: string, b: Builder, notes: s
           if (kd) m.setBaseColorFactor([1, 1, 1, alpha]);
         } catch (e) {
           notes.push(`Texture ${mapKd} for material ${name} could not be read (${(e as Error).message}).`);
-          missing.push({ uri: relativeTo(lib, mapKd), kind: 'image', index: missing.length, reason: (e as Error).message });
+          // Several materials often share one texture: list each file once.
+          const uri = relativeTo(lib, mapKd);
+          if (!missing.some((m) => m.uri === uri)) missing.push({ uri, kind: 'image', index: missing.length, reason: (e as Error).message });
         }
       }
       if (info.map_bump || info.bump) notes.push(`Material ${name} has a bump map; OBJ bump maps are height maps and are not converted to glTF normal maps.`);

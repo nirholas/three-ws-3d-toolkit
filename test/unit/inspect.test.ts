@@ -140,7 +140,7 @@ describe('things people pass in place of a model (newcomer test)', () => {
 
   it('OBJ textures that are not there are listed as missing, like glTF images (and audit flags them)', async () => {
     fs.copyFileSync(path.join(ctx.config.root!, 'made/crate.obj'), path.join(t.dir, 'crate.obj'));
-    fs.writeFileSync(path.join(t.dir, 'crate.mtl'), fs.readFileSync(path.join(ctx.config.root!, 'made/crate.mtl'), 'utf8').replace(/map_Kd\s+\S+/, 'map_Kd textures/gone.jpg'));
+    fs.writeFileSync(path.join(t.dir, 'crate.mtl'), fs.readFileSync(path.join(ctx.config.root!, 'made/crate.mtl'), 'utf8').replace(/map_Kd\s+\S+/, 'map_Kd textures/gone.jpg') + '\nnewmtl second\nKd 1 1 1\nmap_Kd textures/gone.jpg\n');
     const a = analyze(await loadModel(await openSource('crate.obj', t.ctx), t.ctx.config.limits));
     expect(a.missing).toEqual(['image 0: textures/gone.jpg']);
     expect(a.warnings.join(' ')).toMatch(/Missing image "textures\/gone.jpg"/);
