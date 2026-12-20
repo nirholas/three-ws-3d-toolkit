@@ -138,11 +138,18 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   process.stderr.write(`[3d-toolkit] ${VERSION} stdio, workspace ${config.root}\n`);
-  const stop = async () => {
-    await close();
-    process.exit(0);
-  };
+  let stopping: Promise<void> | null = null;
+  const stop = () =>
+    (stopping ??= (async () => {
+      await close();
+      process.exit(0);
+    })());
   transport.onclose = () => void stop();
+  // The SDK's StdioServerTransport does not watch for stdin ending, so a client that exits never
+  // triggers onclose. Once a render has started Chromium, its handles keep Node alive, and the
+  // server and browser would outlive the agent session. End of input means the client is gone.
+  process.stdin.once('end', () => void stop());
+  process.stdin.once('close', () => void stop());
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }
