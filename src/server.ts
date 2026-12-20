@@ -66,7 +66,10 @@ export function toResult(out: ToolOutput, publishBlob?: ServerOptions['publishBl
     }
   }
   const result: CallToolResult = { content };
-  if (out.data || downloads.length) result.structuredContent = { ...(out.data ?? {}), ...(downloads.length ? { downloads } : {}) };
+  // Some clients (Claude Code 2.1.353) show the model only structuredContent when it is present and
+  // drop the text, which carries the verdict, the fixes and notes such as the decoder line an
+  // optimized file needs. Put the text in structuredContent too.
+  if (out.data || downloads.length) result.structuredContent = { summary: text, ...(out.data ?? {}), ...(downloads.length ? { downloads } : {}) };
   return result;
 }
 

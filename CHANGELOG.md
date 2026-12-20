@@ -18,6 +18,7 @@ From a newcomer test with Claude Code against 0.1.0:
 - `inspect_model` lists OBJ textures and material libraries that cannot be read under `missing`, and `audit_models` flags them `MISSING_FILE`, as for glTF.
 - A GitHub `/blob/` page URL gets the matching raw URL in the error; a ZIP renamed to `.glb` is called a ZIP.
 - File sizes show the exact byte count next to MB.
+- Tool results put their text in `structuredContent.summary` as well. Claude Code shows the model only `structuredContent` when a result has it, so the verdicts, fixes and decoder notes never reached Claude (in the test it then told the user `<model-viewer>` decodes meshopt by itself, which the tool's own note says it does not).
 - Run in a terminal, the server says it is an MCP server and how to add it to Claude Code, Cursor and Grok Build (on stderr; stdout stays JSON-RPC only).
 - `install-browser` no longer shows Playwright's "npm install @playwright/test" warning and ends with a clear success line; the no-browser error gives the same command as the README.
 - README: the local `claude mcp add` command comes first, with what the hosted server cannot do, plugin command names as Claude Code shows them, and `save_to`.

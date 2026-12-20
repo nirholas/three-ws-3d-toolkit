@@ -146,7 +146,7 @@ describe('hosted results as download links', () => {
     const text = linked.content.map((c) => (c.type === 'text' ? c.text : '')).join('\n');
     expect(text).toMatch(/Download Fox\.web\.glb \(2\.0 KB \(2,048 bytes\)\): https:\/\/h\.example\/dl\/tok\/Fox\.web\.glb/);
     expect(text).toMatch(/works for 15 minutes/);
-    expect(linked.structuredContent).toMatchObject({ preset: 'web', downloads: [{ name: 'Fox.web.glb', bytes: 2048 }] });
+    expect(linked.structuredContent).toMatchObject({ summary: 'Optimized.', preset: 'web', downloads: [{ name: 'Fox.web.glb', bytes: 2048 }] });
     const embedded = toResult(out);
     expect(embedded.content.some((c) => c.type === 'resource')).toBe(true);
   });
