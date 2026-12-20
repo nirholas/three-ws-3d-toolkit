@@ -399,7 +399,7 @@ export function analyze(model: LoadedModel, opts: { treeLimit?: number; topology
     if (t.usedBy.length === 0) model.notes.push(`Texture ${t.index} is not used by any material (prune it).`);
   }
   for (const m of meshes) for (const p of m.primitives) if (p.mode === 'TRIANGLES' && !p.attributes.includes('NORMAL')) model.notes.push(`Mesh "${m.name}" has no normals; three.js will flat-shade it (three computes none for glTF).`);
-  if (model.gltf?.missing.length) for (const m of model.gltf.missing) warnings.push(`Missing ${m.kind} "${m.uri}": ${m.reason}. It will fail to load in the browser.`);
+  for (const m of model.missing) warnings.push(`Missing ${m.kind} "${m.uri}": ${m.reason}. It will fail to load in the browser.`);
   if (drawCalls > 300) warnings.push(`${drawCalls} draw calls per frame. Merge meshes that share a material (glTF-Transform join) or use instancing.`);
   const topo = topology(doc, opts.topologyMaxTriangles ?? 2_000_000, D);
   if (topo && topo.duplicateTriangles > 0) warnings.push(`${topo.duplicateTriangles} duplicate triangles (the same face stored twice). Overlapping coplanar faces flicker (z-fighting); delete the duplicates (Blender: Merge by Distance).`);
@@ -440,7 +440,7 @@ export function analyze(model: LoadedModel, opts: { treeLimit?: number; topology
     skins,
     morphs: { meshes: morphMeshes, maxTargets, names: morphNames },
     topology: topo,
-    missing: model.gltf?.missing.map((m) => `${m.kind} ${m.index}: ${m.uri}`) ?? [],
+    missing: model.missing.map((m) => `${m.kind} ${m.index}: ${m.uri}`),
     warnings,
     notes: model.notes,
   };
