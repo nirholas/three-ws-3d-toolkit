@@ -85,18 +85,18 @@ export function createServer(config: ToolkitConfig, opts: ServerOptions = {}): {
     })());
   let engineP: Promise<RenderEngine> | null = opts.engine ? Promise.resolve(opts.engine) : null;
   let warmed = false;
-  const getEnv = async (signal?: AbortSignal): Promise<ToolEnv> => {
+  // Chromium (up to several hundred MB) starts only for tools that render. A tool that renders
+  // starts it in the background while the model loads, unless the workspace is refused anyway.
+  const getEnv = async (signal?: AbortSignal, willRender = false): Promise<ToolEnv> => {
     engineP ??= import('./render/engine.js').then((m) => new m.RenderEngine(config));
     const engine = await engineP;
-    if (!warmed) {
-      // The first tool call of any kind starts a renderer in the background, so a render that
-      // usually follows an inspect does not wait for Chromium to boot.
+    await adoptClientRoot();
+    if (willRender && !warmed && !(workspace instanceof BlockedWorkspace)) {
       warmed = true;
       void import('./render/session.js')
         .then((m) => m.prewarm(engine, config.limits.requestTimeoutMs))
         .catch(() => {});
     }
-    await adoptClientRoot();
     return { config, workspace, engine, resolve: opts.resolve, signal };
   };
   const close = async () => {
@@ -274,7 +274,7 @@ export function createServer(config: ToolkitConfig, opts: ServerOptions = {}): {
       },
       annotations: { title: 'Render a 3D model', ...ro, idempotentHint: true, readOnlyHint: remote },
     },
-    run(async (a, signal) => (await import('./tools/render.js')).renderModelTool(await getEnv(signal), a)),
+    run(async (a, signal) => (await import('./tools/render.js')).renderModelTool(await getEnv(signal, true), a)),
   );
 
   server.registerTool(
@@ -294,7 +294,7 @@ export function createServer(config: ToolkitConfig, opts: ServerOptions = {}): {
       },
       annotations: { title: 'Compare two models', ...ro },
     },
-    run(async (a, signal) => (await import('./tools/compare.js')).compareModelsTool(await getEnv(signal), a)),
+    run(async (a, signal) => (await import('./tools/compare.js')).compareModelsTool(await getEnv(signal, true), a)),
   );
 
   server.registerTool(
@@ -329,7 +329,7 @@ export function createServer(config: ToolkitConfig, opts: ServerOptions = {}): {
       },
       annotations: { title: 'Optimize a model', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
-    run(async (a, signal) => (await import('./tools/optimize.js')).optimizeModelTool(await getEnv(signal), a)),
+    run(async (a, signal) => (await import('./tools/optimize.js')).optimizeModelTool(await getEnv(signal, true), a)),
   );
 
   server.registerTool(

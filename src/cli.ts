@@ -141,7 +141,10 @@ async function main() {
   let stopping: Promise<void> | null = null;
   const stop = () =>
     (stopping ??= (async () => {
-      await close();
+      // Never hang on the way out: if closing the browser stalls, exit anyway (Playwright kills
+      // the Chromium it launched when this process exits).
+      setTimeout(() => process.exit(0), 5_000).unref();
+      await close().catch(() => {});
       process.exit(0);
     })());
   transport.onclose = () => void stop();
@@ -150,8 +153,10 @@ async function main() {
   // server and browser would outlive the agent session. End of input means the client is gone.
   process.stdin.once('end', () => void stop());
   process.stdin.once('close', () => void stop());
-  process.on('SIGINT', stop);
-  process.on('SIGTERM', stop);
+  process.stdin.once('error', () => void stop());
+  // A client that went away also breaks stdout: writing a late result must not crash or hang us.
+  process.stdout.on('error', () => void stop());
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(sig, () => void stop());
 }
 
 main().catch((e) => {

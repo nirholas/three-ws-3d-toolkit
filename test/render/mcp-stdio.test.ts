@@ -164,4 +164,41 @@ describe('the server exits when its client goes away', () => {
       if (child.exitCode === null) child.kill('SIGKILL');
     }
   }, 300_000);
+  it('a tool that does not render starts no browser, and SIGHUP ends the server', async () => {
+    // A refused or read-only call used to warm up Chromium in the background anyway.
+    const { spawn, execFileSync: run } = await import('node:child_process');
+    const child = spawn(process.execPath, [CLI, '--root', FIXTURES], { stdio: ['pipe', 'pipe', 'ignore'] });
+    const exited = new Promise<number | null>((resolve) => child.on('exit', (code) => resolve(code)));
+    let out = '';
+    child.stdout.setEncoding('utf8');
+    const answered = new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`no inspect_model result; stdout so far:\n${out.slice(-2000)}`)), 60_000);
+      child.stdout.on('data', (d: string) => {
+        out += d;
+        if (out.split('\n').some((l) => l.includes('"id":2') && l.includes('"result"'))) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+    });
+    const send = (m: unknown) => child.stdin.write(JSON.stringify(m) + '\n');
+    send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'raw', version: '1' } } });
+    send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'inspect_model', arguments: { model: 'khronos/Box.glb' } } });
+    try {
+      await answered;
+      await new Promise((r) => setTimeout(r, 1_500));
+      const kids = run('ps', ['-eo', 'pid=,ppid='], { encoding: 'utf8' })
+        .trim()
+        .split('\n')
+        .map((l) => l.trim().split(/\s+/).map(Number))
+        .filter(([, ppid]) => ppid === child.pid);
+      expect(kids, 'inspect_model must not start Chromium').toEqual([]);
+      child.kill('SIGHUP');
+      const code = await Promise.race([exited, new Promise<'running'>((r) => setTimeout(() => r('running'), 10_000))]);
+      expect(code, 'the server must exit on SIGHUP').toBe(0);
+    } finally {
+      if (child.exitCode === null) child.kill('SIGKILL');
+    }
+  }, 120_000);
 });
