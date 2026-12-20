@@ -71,7 +71,7 @@ export async function auditModelsTool(env: ToolEnv, args: AuditArgs): Promise<To
     '|---|---|---|---|---|---|',
     ...rows.map(
       (r) =>
-        `| ${r.file} | ${fmtFileSize(r.bytes)} | ${r.triangles.toLocaleString('en-US')} | ${fmtBytes(r.textureGpu)} | ${r.validatorErrors === null ? '—' : `${r.validatorErrors} err / ${r.validatorWarnings} warn`} | ${r.codes.join(', ') || 'ok'}${r.error ? ` (${r.error})` : ''} |`,
+        `| ${r.file} | ${fmtFileSize(r.bytes)} | ${r.triangles.toLocaleString('en-US')} | ${fmtBytes(r.textureGpu)} | ${r.validatorErrors === null ? 'n/a' : `${r.validatorErrors} err / ${r.validatorWarnings} warn`} | ${r.codes.join(', ') || 'ok'}${r.error ? ` (${r.error})` : ''} |`,
     ),
   ].join('\n');
   const text = [
